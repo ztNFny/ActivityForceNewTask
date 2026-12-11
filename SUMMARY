@@ -1,0 +1,1 @@
+Keep apps in separate tasks when opening links or activities from other apps. Modernized ActivityForceNewTask for Vector and libxposed API 102, with activity filters and optional logging.
