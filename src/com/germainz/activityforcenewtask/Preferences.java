@@ -36,7 +36,7 @@ public class Preferences extends Activity {
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
                     PackageManager p = activity.getPackageManager();
                     int state = (Boolean) newValue ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-                    final ComponentName alias = new ComponentName(activity, "com.germainz.activityforcenewtask.Preferences-Alias");
+                    final ComponentName alias = new ComponentName(activity, "com.germainz.activityforcenewtask.PreferencesAlias");
                     p.setComponentEnabledSetting(alias, state, PackageManager.DONT_KILL_APP);
                     return true;
                 }

@@ -58,45 +58,40 @@ public class BlacklistActivity extends ListActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_add:
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                builder.setTitle(R.string.button_add);
-                final EditText input = new EditText(this);
-                input.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-                builder.setView(input);
-                builder.setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        String userInput = input.getText().toString();
-                        addListItem(userInput, listType);
-                    }
-                });
-                builder.setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.cancel();
-                    }
-                });
-                AlertDialog alert = builder.create();
-                alert.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-                alert.show();
-                break;
-            case R.id.action_help:
-                AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
-                helpBuilder.setTitle(R.string.button_help);
-                if (listType.equals(Common.PREF_BLACKLIST))
-                    helpBuilder.setMessage(getString(R.string.blacklist_help,
-                            getString(R.string.acceptable_activity_help)));
-                else
-                    helpBuilder.setMessage(getString(R.string.whitelist_help,
-                            getString(R.string.acceptable_activity_help)));
-                helpBuilder.setPositiveButton(R.string.button_ok, null);
-                helpBuilder.show();
-                break;
-            case android.R.id.home:
-                onBackPressed();
-                break;
-            default:
-                break;
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_add) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle(R.string.button_add);
+            final EditText input = new EditText(this);
+            input.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            builder.setView(input);
+            builder.setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    String userInput = input.getText().toString();
+                    addListItem(userInput, listType);
+                }
+            });
+            builder.setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    dialog.cancel();
+                }
+            });
+            AlertDialog alert = builder.create();
+            alert.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            alert.show();
+        } else if (itemId == R.id.action_help) {
+            AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
+            helpBuilder.setTitle(R.string.button_help);
+            if (listType.equals(Common.PREF_BLACKLIST))
+                helpBuilder.setMessage(getString(R.string.blacklist_help,
+                        getString(R.string.acceptable_activity_help)));
+            else
+                helpBuilder.setMessage(getString(R.string.whitelist_help,
+                        getString(R.string.acceptable_activity_help)));
+            helpBuilder.setPositiveButton(R.string.button_ok, null);
+            helpBuilder.show();
+        } else if (itemId == android.R.id.home) {
+            onBackPressed();
         }
         return true;
     }

@@ -4,3 +4,7 @@ gen/
 out/
 *.apk
 *.iml
+
+.gradle/
+build/
+local.properties

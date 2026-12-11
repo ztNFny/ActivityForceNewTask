@@ -70,25 +70,20 @@ public class LogActivity extends ListActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_clear:
-                deleteFile(Common.LOG_FILE);
-                logItems.clear();
-                adapter.notifyDataSetChanged();
-                break;
-            case R.id.action_help:
-                AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
-                helpBuilder.setTitle(R.string.button_help);
-                helpBuilder.setMessage(getString(R.string.logging_help,
-                        getString(R.string.acceptable_activity_help)));
-                helpBuilder.setPositiveButton(R.string.button_ok, null);
-                helpBuilder.show();
-                break;
-            case android.R.id.home:
-                onBackPressed();
-                break;
-            default:
-                break;
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_clear) {
+            deleteFile(Common.LOG_FILE);
+            logItems.clear();
+            adapter.notifyDataSetChanged();
+        } else if (itemId == R.id.action_help) {
+            AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
+            helpBuilder.setTitle(R.string.button_help);
+            helpBuilder.setMessage(getString(R.string.logging_help,
+                    getString(R.string.acceptable_activity_help)));
+            helpBuilder.setPositiveButton(R.string.button_ok, null);
+            helpBuilder.show();
+        } else if (itemId == android.R.id.home) {
+            onBackPressed();
         }
         return true;
     }
