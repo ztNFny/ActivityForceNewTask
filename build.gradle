@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application' version '9.3.3'
+    id 'com.android.application' version '9.4.1'
 }
 
 android {
@@ -35,6 +35,8 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.annotation:annotation:1.11.0'
+
     // Xposed supplies these classes at runtime; never package them in the APK.
     compileOnly 'io.github.libxposed:api:102.0.0'
     implementation 'io.github.libxposed:service:102.0.0'

@@ -1,7 +1,7 @@
 package com.germainz.activityforcenewtask;
 
 import android.app.AlertDialog;
-import android.app.ListActivity;
+import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.Menu;
@@ -15,34 +15,40 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class LogActivity extends ListActivity {
+public class LogActivity extends Activity {
 
     private SettingsHelper settingsHelper;
     private ArrayAdapter<String> adapter;
     private LogStore store;
     private Context context;
-    final private ArrayList<String> logItems = new ArrayList<String>();
+    final private ArrayList<String> logItems = new ArrayList<>();
     private String listType;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         context = getApplicationContext();
 
         settingsHelper = new SettingsHelper(context);
         listType = settingsHelper.getListType();
-        adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, logItems);
-        setListAdapter(adapter);
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, logItems);
+        ListView listView = new ListView(this);
+        listView.setId(android.R.id.list);
+        listView.setAdapter(adapter);
+        listView.setOnItemClickListener((final var parent, final var view, final var position, final var id) ->
+                onListItemClick(listView, position));
+        setContentView(listView);
         store = new LogStore(new File(getFilesDir(), Common.LOG_FILE));
 
         float scale = getResources().getDisplayMetrics().density;
         int padding = (int) (8 * scale + 0.5f);
-        getListView().setPadding(padding * 2, padding, padding * 2, padding);
-        getListView().setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        listView.setPadding(padding * 2, padding, padding * 2, padding);
+        listView.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
 
-        getActionBar().setDisplayHomeAsUpEnabled(true);
+        Objects.requireNonNull(getActionBar()).setDisplayHomeAsUpEnabled(true);
         setTitle(R.string.pref_log_title);
     }
 
@@ -54,22 +60,20 @@ public class LogActivity extends ListActivity {
     }
 
     @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
+    public boolean onCreateOptionsMenu(final Menu menu) {
         getMenuInflater().inflate(R.menu.logactivity_menu, menu);
         return true;
     }
 
-    @Override
-    public void onListItemClick(ListView listView, View view, int position, long id) {
+    private void onListItemClick(final ListView listView, final int position) {
         String listItem = (String) listView.getItemAtPosition(position);
         if (settingsHelper.addListItem(listItem, listType))
             Toast.makeText(context, R.string.toast_added, Toast.LENGTH_SHORT).show();
         removeLogItem(listItem);
-        super.onListItemClick(listView, view, position, id);
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(final MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_clear) {
             runStorage(() -> {
@@ -84,7 +88,7 @@ public class LogActivity extends ListActivity {
             helpBuilder.setPositiveButton(R.string.button_ok, null);
             helpBuilder.show();
         } else if (itemId == android.R.id.home) {
-            onBackPressed();
+            finish();
         }
         return true;
     }
@@ -93,7 +97,7 @@ public class LogActivity extends ListActivity {
         runStorage(() -> store.read());
     }
 
-    private void removeLogItem(String logItem) {
+    private void removeLogItem(final String logItem) {
         runStorage(() -> store.remove(logItem));
     }
 
@@ -101,7 +105,7 @@ public class LogActivity extends ListActivity {
         List<String> run() throws IOException;
     }
 
-    private void runStorage(StorageOperation operation) {
+    private void runStorage(final StorageOperation operation) {
         LogStore.WORKER.execute(() -> {
             try {
                 List<String> entries = operation.run();

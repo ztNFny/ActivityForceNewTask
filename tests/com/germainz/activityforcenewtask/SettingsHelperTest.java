@@ -13,7 +13,7 @@ public class SettingsHelperTest {
     private final Map<String, Object> values = new HashMap<>();
     private final SharedPreferences preferences = (SharedPreferences) Proxy.newProxyInstance(
             SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
-            (proxy, method, args) -> {
+            (final var proxy, final var method, final var args) -> {
                 if (method.getName().startsWith("get"))
                     return values.containsKey(args[0]) ? values.get(args[0]) : args[1];
                 throw new AssertionError("Unexpected preference operation: " + method.getName());
@@ -53,7 +53,7 @@ public class SettingsHelperTest {
         int[] reads = {0};
         SharedPreferences changing = (SharedPreferences) Proxy.newProxyInstance(
                 SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
-                (proxy, method, args) -> {
+                (final var proxy, final var method, final var args) -> {
                     if (method.getName().equals("getString"))
                         return reads[0]++ == 0 ? Common.PREF_LIST_BLACKLIST : Common.PREF_LIST_WHITELIST;
                     if (method.getName().equals("getStringSet")) {

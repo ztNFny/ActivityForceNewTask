@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.os.UserManager;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -22,14 +24,14 @@ public class ModuleApplication extends Application {
     private XposedService service;
     // SharedPreferences keeps listeners weakly; retain this listener for the app lifetime.
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener =
-            (preferences, key) -> publishPreferences();
+            (final var preferences, final var key) -> publishPreferences();
 
     @Override
     public void onCreate() {
         super.onCreate();
         XposedServiceHelper.registerListener(new XposedServiceHelper.OnServiceListener() {
             @Override
-            public void onServiceBind(XposedService boundService) {
+            public void onServiceBind(@NonNull final XposedService boundService) {
                 synchronized (ModuleApplication.this) {
                     service = boundService;
                     publishPreferences();
@@ -37,7 +39,7 @@ public class ModuleApplication extends Application {
             }
 
             @Override
-            public void onServiceDied(XposedService deadService) {
+            public void onServiceDied(@NonNull final XposedService deadService) {
                 synchronized (ModuleApplication.this) {
                     if (service == deadService) service = null;
                 }
@@ -49,7 +51,7 @@ public class ModuleApplication extends Application {
             // The service provider can start this application during Direct Boot.
             BroadcastReceiver unlockReceiver = new BroadcastReceiver() {
                 @Override
-                public void onReceive(Context context, Intent intent) {
+                public void onReceive(final Context context, final Intent intent) {
                     initializePreferences();
                     unregisterReceiver(this);
                 }

@@ -1,7 +1,7 @@
 package com.germainz.activityforcenewtask;
 
 import android.app.AlertDialog;
-import android.app.ListActivity;
+import android.app.Activity;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Menu;
@@ -12,9 +12,12 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ListView;
 
-import java.util.ArrayList;
+import androidx.annotation.NonNull;
 
-public class BlacklistActivity extends ListActivity {
+import java.util.ArrayList;
+import java.util.Objects;
+
+public class BlacklistActivity extends Activity {
 
     private SettingsHelper settingsHelper;
     private ArrayAdapter<String> adapter;
@@ -23,21 +26,26 @@ public class BlacklistActivity extends ListActivity {
     private String listType;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         settingsHelper = new SettingsHelper(getApplicationContext());
         listType = settingsHelper.getListType();
-        ArrayList<String> listItems = new ArrayList<String>(settingsHelper.getListItems(listType));
-        adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, listItems);
-        setListAdapter(adapter);
+        ArrayList<String> listItems = new ArrayList<>(settingsHelper.getListItems(listType));
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, listItems);
+        ListView listView = new ListView(this);
+        listView.setId(android.R.id.list);
+        listView.setAdapter(adapter);
+        listView.setOnItemClickListener((final var parent, final var view, final var position, final var id) ->
+                onListItemClick(listView, position));
+        setContentView(listView);
 
         float scale = getResources().getDisplayMetrics().density;
         int padding = (int) (8 * scale + 0.5f);
-        getListView().setPadding(padding * 2, padding, padding * 2, padding);
-        getListView().setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        listView.setPadding(padding * 2, padding, padding * 2, padding);
+        listView.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
 
-        getActionBar().setDisplayHomeAsUpEnabled(true);
+        Objects.requireNonNull(getActionBar()).setDisplayHomeAsUpEnabled(true);
         if (savedInstanceState != null && savedInstanceState.getBoolean("adding"))
             showAddDialog(savedInstanceState.getString("input", ""));
         if (listType.equals(Common.PREF_BLACKLIST))
@@ -47,20 +55,18 @@ public class BlacklistActivity extends ListActivity {
     }
 
     @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
+    public boolean onCreateOptionsMenu(final Menu menu) {
         getMenuInflater().inflate(R.menu.blacklist_menu, menu);
         return true;
     }
 
-    @Override
-    public void onListItemClick(ListView listView, View view, int position, long id) {
+    private void onListItemClick(final ListView listView, final int position) {
         String listItem = (String) listView.getItemAtPosition(position);
         removeListItem(listItem, listType);
-        super.onListItemClick(listView, view, position, id);
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(final MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_add) {
             showAddDialog("");
@@ -76,7 +82,7 @@ public class BlacklistActivity extends ListActivity {
             helpBuilder.setPositiveButton(R.string.button_ok, null);
             helpBuilder.show();
         } else if (itemId == android.R.id.home) {
-            onBackPressed();
+            finish();
         }
         return true;
     }
@@ -99,7 +105,7 @@ public class BlacklistActivity extends ListActivity {
         adapter.notifyDataSetChanged();
     }
 
-    private void showAddDialog(String text) {
+    private void showAddDialog(final String text) {
         addInput = new EditText(this);
         addInput.setSingleLine(true);
         addInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -109,8 +115,8 @@ public class BlacklistActivity extends ListActivity {
                 .setTitle(R.string.button_add).setView(addInput)
                 .setPositiveButton(R.string.button_ok, null)
                 .setNegativeButton(R.string.button_cancel, null).create();
-        addDialog.setOnShowListener(dialog -> addDialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(view -> {
+        addDialog.setOnShowListener((final var dialog) -> addDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener((final var view) -> {
                     String normalized = ComponentEntry.normalize(addInput.getText().toString());
                     if (normalized == null) {
                         addInput.setError(getString(R.string.invalid_component));
@@ -119,13 +125,13 @@ public class BlacklistActivity extends ListActivity {
                         addDialog.dismiss();
                     }
                 }));
-        addDialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        Objects.requireNonNull(addDialog.getWindow()).setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         addDialog.show();
         addInput.requestFocus();
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle state) {
+    protected void onSaveInstanceState(@NonNull final Bundle state) {
         super.onSaveInstanceState(state);
         boolean adding = addDialog != null && addDialog.isShowing();
         state.putBoolean("adding", adding);
@@ -138,7 +144,7 @@ public class BlacklistActivity extends ListActivity {
         super.onDestroy();
     }
 
-    private void removeListItem(String s, String listType) {
+    private void removeListItem(final String s, final String listType) {
         settingsHelper.removeListItem(s, listType);
         adapter.remove(s);
     }

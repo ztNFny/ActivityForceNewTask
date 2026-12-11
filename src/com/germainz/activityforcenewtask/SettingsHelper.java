@@ -13,12 +13,12 @@ public class SettingsHelper {
     private Context context;
 
     // Framework-managed, read-only remote preferences in system_server.
-    public SettingsHelper(SharedPreferences preferences) {
+    public SettingsHelper(final SharedPreferences preferences) {
         sharedPreferences = preferences;
     }
 
     // Called from activities.
-    public SettingsHelper(Context context) {
+    public SettingsHelper(final Context context) {
         sharedPreferences = context.getSharedPreferences(Common.PREFS, Context.MODE_PRIVATE);
         this.context = context;
     }
@@ -31,47 +31,47 @@ public class SettingsHelper {
         return sharedPreferences.getBoolean(Common.PREF_LOG_ENABLED, false);
     }
 
-    public boolean isListed(String component) {
+    public boolean isListed(final String component) {
         return getListItems(getListType()).contains(component);
     }
 
-    public boolean shouldForceNewTask(String component) {
+    public boolean shouldForceNewTask(final String component) {
         String listType = getListType();
         boolean listed = getListItems(listType).contains(component);
-        return Common.PREF_WHITELIST.equals(listType) ? listed : !listed;
+        return Common.PREF_WHITELIST.equals(listType) == listed;
     }
 
     // The methods below are only called from activities (SharedPreferences)
-    public boolean addListItem(String listItem, String listType) {
-        listItem = ComponentEntry.normalize(listItem);
-        if (listItem == null) {
+    public boolean addListItem(final String listItem, final String listType) {
+        final String normalizedItem = ComponentEntry.normalize(listItem);
+        if (normalizedItem == null) {
             Toast.makeText(context, R.string.invalid_component, Toast.LENGTH_SHORT).show();
             return false;
         }
-        Set<String> set = new HashSet<String>();
+        Set<String> set = new HashSet<>();
         Set<String> listItems = getListItems(listType);
-        if (listItems.contains(listItem)) {
+        if (listItems.contains(normalizedItem)) {
             Toast.makeText(context, R.string.toast_duplicate, Toast.LENGTH_SHORT).show();
             return false;
         }
         set.addAll(listItems);
-        set.add(listItem);
+        set.add(normalizedItem);
         SharedPreferences.Editor prefEditor = sharedPreferences.edit();
         prefEditor.putStringSet(listType, set);
         prefEditor.apply();
         return true;
     }
 
-    public void removeListItem(String listItem, String listType) {
+    public void removeListItem(final String listItem, final String listType) {
         SharedPreferences.Editor prefEditor = sharedPreferences.edit();
-        Set<String> stringSet = new HashSet<String>(getListItems(listType));
+        Set<String> stringSet = new HashSet<>(getListItems(listType));
         stringSet.remove(listItem);
         prefEditor.putStringSet(listType, stringSet);
         prefEditor.apply();
     }
 
-    public Set<String> getListItems(String listType) {
-        return sharedPreferences.getStringSet(listType, new HashSet<String>());
+    public Set<String> getListItems(final String listType) {
+        return sharedPreferences.getStringSet(listType, new HashSet<>());
     }
 
     public String getListType() {

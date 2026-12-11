@@ -10,7 +10,7 @@ import android.preference.PreferenceFragment;
 
 public class Preferences extends Activity {
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         if (savedInstanceState == null)
@@ -22,7 +22,7 @@ public class Preferences extends Activity {
 
         @SuppressWarnings("deprecation")
         @Override
-        public void onCreate(Bundle savedInstanceState) {
+        public void onCreate(final Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
 
             getPreferenceManager().setSharedPreferencesName(Common.PREFS);
@@ -34,7 +34,7 @@ public class Preferences extends Activity {
             pref_show_app_icon.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
 
                 @Override
-                public boolean onPreferenceChange(Preference preference, Object newValue) {
+                public boolean onPreferenceChange(final Preference preference, final Object newValue) {
                     PackageManager p = activity.getPackageManager();
                     int state = (Boolean) newValue ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
                     final ComponentName alias = new ComponentName(activity, "com.germainz.activityforcenewtask.PreferencesAlias");
@@ -46,7 +46,7 @@ public class Preferences extends Activity {
             final Preference pref_list = this.findPreference("pref_list");
             pref_list.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
-                public boolean onPreferenceClick(Preference arg0) {
+                public boolean onPreferenceClick(final Preference arg0) {
                     Intent i = new Intent(activity, BlacklistActivity.class);
                     startActivity(i);
                     return true;
@@ -56,7 +56,7 @@ public class Preferences extends Activity {
             final Preference pref_log = this.findPreference("pref_log");
             pref_log.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
-                public boolean onPreferenceClick(Preference arg0) {
+                public boolean onPreferenceClick(final Preference arg0) {
                     Intent i = new Intent(activity, LogActivity.class);
                     startActivity(i);
                     return true;

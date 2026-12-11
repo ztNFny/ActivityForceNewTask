@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class Logger extends BroadcastReceiver {
     @Override
-    public void onReceive(Context context, Intent intent) {
+    public void onReceive(final Context context, final Intent intent) {
         String entry = ComponentEntry.normalize(intent.getStringExtra(Common.INTENT_COMPONENT_EXTRA));
         if (entry == null) return;
         PendingResult pending = goAsync();
