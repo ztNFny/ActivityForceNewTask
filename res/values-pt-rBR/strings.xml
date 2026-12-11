@@ -1,8 +1,8 @@
 ﻿<resources>
 
     <string name="app_name">ActivityForceNewTask</string>
-    <string name="pref_support_title">Tópico de Suporte</string>
-    <string name="pref_support_summary">As mudanças serão aplicadas imediatamente.</string>
+    <string name="pref_info_title">Informações e código-fonte</string>
+    <string name="pref_info_summary">https://github.com/ztNFny/ActivityForceNewTask/</string>
     <string name="pref_enable_log_title">Habilitar Histórico</string>
     <string name="pref_enable_log_summary">O histórico será registrado somente se esta opção for marcada.
     </string>

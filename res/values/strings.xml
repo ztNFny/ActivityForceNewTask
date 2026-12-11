@@ -1,8 +1,8 @@
 <resources>
 
     <string name="app_name">ActivityForceNewTask</string>
-    <string name="pref_support_title">Support Thread</string>
-    <string name="pref_support_summary">Changes apply immediately.</string>
+    <string name="pref_info_title">Info &amp; Source code</string>
+    <string name="pref_info_summary">https://github.com/ztNFny/ActivityForceNewTask/</string>
     <string name="pref_enable_log_title">Enable Logging</string>
     <string name="pref_enable_log_summary">Logging will only happen if this option is checked.
     </string>

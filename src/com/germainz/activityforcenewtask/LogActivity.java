@@ -29,6 +29,8 @@ public class LogActivity extends Activity {
     @Override
     public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Fit the content to any system-bar insets left by the window decor.
+        getWindow().getDecorView().findViewById(android.R.id.content).setFitsSystemWindows(true);
 
         context = getApplicationContext();
 

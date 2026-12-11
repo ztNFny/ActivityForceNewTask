@@ -38,8 +38,8 @@ The release APK is unsigned; sign it with your own key before installation.
 Run `./gradlew lint` for Android static analysis.
 
 The existing `src/`, `res/` and root manifest layout is configured in
-`build.gradle`; Java resources live in `resources/`. The application ID, version
-and target SDK 28 are preserved. Minimum SDK is now 26 (Android 8.0), as required
+`build.gradle`; Java resources live in `resources/`. The application ID is preserved. Version 3.0.0 (version code 26) targets
+Android 17 (API 37). Minimum SDK is 26 (Android 8.0), as required
 by libxposed. Building does not require Xposed on the build machine.
 
 Migration compatibility: menu resource IDs use `if` checks for modern generated

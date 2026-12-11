@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ActivityForceNewTask</string>
-    <string name="pref_support_title">Ayuda</string>
-    <string name="pref_support_summary">Para más información en el Foro de XDA</string>
+    <string name="pref_info_title">Información y código fuente</string>
+    <string name="pref_info_summary">https://github.com/ztNFny/ActivityForceNewTask/</string>
     <string name="pref_enable_log_title">Activar registro</string>
     <string name="pref_enable_log_summary">Registro, sólo será posible si se activa esta opción.</string>
     <string name="pref_list_type_title">Tipo de filtro</string>
