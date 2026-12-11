@@ -1,4 +1,4 @@
-package com.germainz.activityforcenewtask;
+package io.github.ztnfny.activityforcenewtask;
 
 import android.app.Activity;
 import android.content.ComponentName;
@@ -57,7 +57,7 @@ public class Preferences extends AppCompatActivity {
             pref_show_app_icon.setOnPreferenceChangeListener((final var preference, final var newValue) -> {
                 PackageManager p = activity.getPackageManager();
                 int state = (Boolean) newValue ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-                final ComponentName alias = new ComponentName(activity, "com.germainz.activityforcenewtask.PreferencesAlias");
+                final ComponentName alias = new ComponentName(activity, "io.github.ztnfny.activityforcenewtask.PreferencesAlias");
                 p.setComponentEnabledSetting(alias, state, PackageManager.DONT_KILL_APP);
                 return true;
             });

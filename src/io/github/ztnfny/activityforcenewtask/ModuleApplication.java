@@ -1,4 +1,4 @@
-package com.germainz.activityforcenewtask;
+package io.github.ztnfny.activityforcenewtask;
 
 import android.app.Application;
 import android.content.BroadcastReceiver;

@@ -125,7 +125,7 @@
     <issue
         id="IntentFilterExportedReceiver"
         message="As of Android 12, `android:exported` must be set; use `true` to make the activity available to other apps, and `false` otherwise. For launcher activities, this should be set to `true`."
-        errorLine1="        &lt;activity android:name=&quot;com.germainz.activityforcenewtask.Preferences&quot;>"
+        errorLine1="        &lt;activity android:name=&quot;io.github.ztnfny.activityforcenewtask.Preferences&quot;>"
         errorLine2="         ~~~~~~~~">
         <location
             file="AndroidManifest.xml"

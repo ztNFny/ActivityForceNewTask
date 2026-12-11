@@ -1,4 +1,4 @@
-package com.germainz.activityforcenewtask;
+package io.github.ztnfny.activityforcenewtask;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

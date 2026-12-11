@@ -1,4 +1,4 @@
-package com.germainz.activityforcenewtask;
+package io.github.ztnfny.activityforcenewtask;
 
 import android.annotation.SuppressLint;
 import android.content.ComponentName;

@@ -6,7 +6,7 @@
             android:icon="@drawable/ic_launcher"
             android:label="@string/app_name">
 
-        <activity android:name="com.germainz.activityforcenewtask.Preferences"
+        <activity android:name="io.github.ztnfny.activityforcenewtask.Preferences"
                 android:theme="@style/SettingsTheme"
                 android:exported="true">
             <intent-filter>
@@ -17,23 +17,23 @@
         <activity-alias
                 android:enabled="true"
                 android:exported="true"
-                android:name="com.germainz.activityforcenewtask.PreferencesAlias"
+                android:name="io.github.ztnfny.activityforcenewtask.PreferencesAlias"
                 android:label="@string/app_name"
                 android:icon="@drawable/ic_launcher"
-                android:targetActivity="com.germainz.activityforcenewtask.Preferences">
+                android:targetActivity="io.github.ztnfny.activityforcenewtask.Preferences">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
 
-        <activity android:name="com.germainz.activityforcenewtask.BlacklistActivity"
+        <activity android:name="io.github.ztnfny.activityforcenewtask.BlacklistActivity"
                 android:exported="false"/>
         <receiver
-                android:name="com.germainz.activityforcenewtask.Logger"
+                android:name="io.github.ztnfny.activityforcenewtask.Logger"
                 android:exported="false">
             <intent-filter>
-                <action android:name="com.germainz.activityforcenewtask.log"/>
+                <action android:name="io.github.ztnfny.activityforcenewtask.log"/>
             </intent-filter>
         </receiver>
         <activity android:name=".LogActivity" android:exported="false"/>

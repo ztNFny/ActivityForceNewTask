@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = 'com.germainz.activityforcenewtask'
+    namespace = 'io.github.ztnfny.activityforcenewtask'
     compileSdk = 37
 
     defaultConfig {
-        applicationId = 'com.germainz.activityforcenewtask'
+        applicationId = 'io.github.ztnfny.activityforcenewtask'
         minSdk = 26
         targetSdk = 37
         versionCode = 26

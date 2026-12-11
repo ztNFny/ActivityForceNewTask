@@ -8,7 +8,7 @@ Note that this module may break things. See the XDA thread for more info.
 
 Download Module
 ===============
-http://repo.xposed.info/module/com.germainz.activityforcenewtask
+https://github.com/ztNFny/ActivityForceNewTask/releases
 
 XDA Thread
 ==========
@@ -38,7 +38,7 @@ The release APK is unsigned; sign it with your own key before installation.
 Run `./gradlew lint` for Android static analysis.
 
 The existing `src/`, `res/` and root manifest layout is configured in
-`build.gradle`; Java resources live in `resources/`. The application ID is preserved. Version 3.0.0 (version code 26) targets
+`build.gradle`; Java resources live in `resources/`. The application ID is `io.github.ztnfny.activityforcenewtask`. This installs as a separate app from the original module; settings are not automatically migrated. Version 3.0.0 (version code 26) targets
 Android 17 (API 37). Minimum SDK is 26 (Android 8.0), as required
 by libxposed. Building does not require Xposed on the build machine.
 

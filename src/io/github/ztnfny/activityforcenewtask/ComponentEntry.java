@@ -1,4 +1,4 @@
-package com.germainz.activityforcenewtask;
+package io.github.ztnfny.activityforcenewtask;
 
 /** Canonical component names shared by manual input and logging. */
 final class ComponentEntry {
