@@ -30,4 +30,6 @@
     <string name="toast_duplicate">Element existiert bereits.</string>
     <string name="toast_added">Element hinzugefügt.</string>
 
+    <string name="invalid_component">Gib eine Komponente wie com.example/com.example.MainActivity ein.</string>
+    <string name="log_error">Das Aktivitätsprotokoll konnte nicht geöffnet werden.</string>
 </resources>

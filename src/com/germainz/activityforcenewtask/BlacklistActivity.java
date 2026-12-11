@@ -2,7 +2,6 @@ package com.germainz.activityforcenewtask;
 
 import android.app.AlertDialog;
 import android.app.ListActivity;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Menu;
@@ -18,7 +17,9 @@ import java.util.ArrayList;
 public class BlacklistActivity extends ListActivity {
 
     private SettingsHelper settingsHelper;
-    private ArrayAdapter adapter;
+    private ArrayAdapter<String> adapter;
+    private AlertDialog addDialog;
+    private EditText addInput;
     private String listType;
 
     @Override
@@ -37,6 +38,8 @@ public class BlacklistActivity extends ListActivity {
         getListView().setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
 
         getActionBar().setDisplayHomeAsUpEnabled(true);
+        if (savedInstanceState != null && savedInstanceState.getBoolean("adding"))
+            showAddDialog(savedInstanceState.getString("input", ""));
         if (listType.equals(Common.PREF_BLACKLIST))
             setTitle(R.string.list_type_entries_blacklist);
         else
@@ -60,25 +63,7 @@ public class BlacklistActivity extends ListActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_add) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle(R.string.button_add);
-            final EditText input = new EditText(this);
-            input.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-            builder.setView(input);
-            builder.setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface dialog, int which) {
-                    String userInput = input.getText().toString();
-                    addListItem(userInput, listType);
-                }
-            });
-            builder.setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface dialog, int which) {
-                    dialog.cancel();
-                }
-            });
-            AlertDialog alert = builder.create();
-            alert.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-            alert.show();
+            showAddDialog("");
         } else if (itemId == R.id.action_help) {
             AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
             helpBuilder.setTitle(R.string.button_help);
@@ -96,10 +81,61 @@ public class BlacklistActivity extends ListActivity {
         return true;
     }
 
-    private void addListItem(String s, String listType) {
-        boolean isNotDuplicate = settingsHelper.addListItem(s, listType);
-        if (isNotDuplicate)
-            adapter.add(s);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshItems();
+    }
+
+    private void refreshItems() {
+        listType = settingsHelper.getListType();
+        setTitle(Common.PREF_BLACKLIST.equals(listType)
+                ? R.string.list_type_entries_blacklist : R.string.list_type_entries_whitelist);
+        ArrayList<String> items = new ArrayList<>(settingsHelper.getListItems(listType));
+        java.util.Collections.sort(items);
+        adapter.setNotifyOnChange(false);
+        adapter.clear();
+        adapter.addAll(items);
+        adapter.notifyDataSetChanged();
+    }
+
+    private void showAddDialog(String text) {
+        addInput = new EditText(this);
+        addInput.setSingleLine(true);
+        addInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        addInput.setText(text);
+        addInput.setSelection(text.length());
+        addDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.button_add).setView(addInput)
+                .setPositiveButton(R.string.button_ok, null)
+                .setNegativeButton(R.string.button_cancel, null).create();
+        addDialog.setOnShowListener(dialog -> addDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(view -> {
+                    String normalized = ComponentEntry.normalize(addInput.getText().toString());
+                    if (normalized == null) {
+                        addInput.setError(getString(R.string.invalid_component));
+                    } else if (settingsHelper.addListItem(normalized, listType)) {
+                        refreshItems();
+                        addDialog.dismiss();
+                    }
+                }));
+        addDialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        addDialog.show();
+        addInput.requestFocus();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        boolean adding = addDialog != null && addDialog.isShowing();
+        state.putBoolean("adding", adding);
+        if (adding) state.putString("input", addInput.getText().toString());
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (addDialog != null) addDialog.dismiss();
+        super.onDestroy();
     }
 
     private void removeListItem(String s, String listType) {

@@ -32,4 +32,6 @@
         • Zámer je \'bezpečný\' - to znamená, že spúšťaná aplikácia neočakáva spätné dáta;\n
         • Aktivita nie je spustená vlastnou apl.\n</string>
 
+    <string name="invalid_component">Zadajte komponent, napríklad com.example/com.example.MainActivity.</string>
+    <string name="log_error">Nepodarilo sa získať prístup k denníku aktivít.</string>
 </resources>

@@ -70,3 +70,10 @@ The module no longer uses world-readable preferences or XSharedPreferences.
 The hook uses private ActivityRecord fields and must be tested on the intended
 Android/framework version. Successful APK assembly does not verify system-server
 hook behavior or cross-process settings on a device.
+
+Activity logs use a serialized background worker. The file rotates at 256 KiB,
+retaining its newest tail; the viewer loads at most 1,000 entries. Removing a
+component uses the current stored log rather than the displayed snapshot.
+Manual filter entries accept full or abbreviated component names and are stored
+in full form (for example, `com.example/.MainActivity` becomes
+`com.example/com.example.MainActivity`).

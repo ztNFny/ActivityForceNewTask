@@ -51,21 +51,22 @@ public class XposedMod extends XposedModule {
                         if (component == null) return result;
                         String componentName = component.flattenToString();
 
-                        if (settings.isLogEnabled()) {
-                            log(Log.INFO, TAG, "componentString: " + componentName);
-                            Context context = (Context) contextField.get(serviceField.get(record));
-                            if (context != null) {
-                                context.sendBroadcast(new Intent(Common.INTENT_LOG)
-                                        .setComponent(new ComponentName(Common.PACKAGE_NAME,
-                                                Common.PACKAGE_NAME + ".Logger"))
-                                        .putExtra(Common.INTENT_COMPONENT_EXTRA, componentName));
+                        try {
+                            if (settings.isLogEnabled()) {
+                                log(Log.INFO, TAG, "componentString: " + componentName);
+                                Context context = (Context) contextField.get(serviceField.get(record));
+                                if (context != null) {
+                                    context.sendBroadcast(new Intent(Common.INTENT_LOG)
+                                            .setComponent(new ComponentName(Common.PACKAGE_NAME,
+                                                    Common.PACKAGE_NAME + ".Logger"))
+                                            .putExtra(Common.INTENT_COMPONENT_EXTRA, componentName));
+                                }
                             }
+                        } catch (Exception exception) {
+                            log(Log.ERROR, TAG, "Could not log activity", exception);
                         }
 
-                        boolean listed = settings.isListed(componentName);
-                        String listType = settings.getListType();
-                        if ((Common.PREF_BLACKLIST.equals(listType) && listed)
-                                || (Common.PREF_WHITELIST.equals(listType) && !listed)) return result;
+                        if (!settings.shouldForceNewTask(componentName)) return result;
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     } catch (Exception exception) {
                         // A module error must not turn a successful system-server constructor into a failure.

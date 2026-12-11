@@ -39,4 +39,6 @@
         • A atividade não for iniciada pelo próprio aplicativo.\n
     </string>
 
+    <string name="invalid_component">Insira um componente como com.example/com.example.MainActivity.</string>
+    <string name="log_error">Não foi possível acessar o registro de atividades.</string>
 </resources>

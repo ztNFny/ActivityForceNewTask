@@ -47,4 +47,6 @@
     </string>
 
     <string name="module_description" translatable="false">Forces FLAG_ACTIVITY_NEW_TASK</string>
+    <string name="invalid_component">Enter a component such as com.example/com.example.MainActivity.</string>
+    <string name="log_error">Could not access the activity log.</string>
 </resources>

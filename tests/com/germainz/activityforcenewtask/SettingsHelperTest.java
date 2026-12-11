@@ -48,4 +48,22 @@ public class SettingsHelperTest {
         values.put(Common.PREF_LIST_TYPE, "invalid");
         assertEquals(Common.PREF_BLACKLIST, settings.getListType());
     }
+    @Test
+    public void forceDecisionReadsModeOnceEvenIfPreferencesChange() {
+        int[] reads = {0};
+        SharedPreferences changing = (SharedPreferences) Proxy.newProxyInstance(
+                SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("getString"))
+                        return reads[0]++ == 0 ? Common.PREF_LIST_BLACKLIST : Common.PREF_LIST_WHITELIST;
+                    if (method.getName().equals("getStringSet")) {
+                        assertEquals(Common.PREF_BLACKLIST, args[0]);
+                        return new HashSet<>(Arrays.asList("blocked/Activity"));
+                    }
+                    throw new AssertionError(method.getName());
+                });
+        assertFalse(new SettingsHelper(changing).shouldForceNewTask("blocked/Activity"));
+        assertEquals(1, reads[0]);
+    }
+
 }

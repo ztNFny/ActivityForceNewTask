@@ -11,17 +11,16 @@ import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.Toast;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
+import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.util.ArrayList;
+import java.util.List;
 
 public class LogActivity extends ListActivity {
 
     private SettingsHelper settingsHelper;
-    private ArrayAdapter adapter;
+    private ArrayAdapter<String> adapter;
+    private LogStore store;
     private Context context;
     final private ArrayList<String> logItems = new ArrayList<String>();
     private String listType;
@@ -36,7 +35,7 @@ public class LogActivity extends ListActivity {
         listType = settingsHelper.getListType();
         adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, logItems);
         setListAdapter(adapter);
-        getLogItems();
+        store = new LogStore(new File(getFilesDir(), Common.LOG_FILE));
 
         float scale = getResources().getDisplayMetrics().density;
         int padding = (int) (8 * scale + 0.5f);
@@ -48,9 +47,10 @@ public class LogActivity extends ListActivity {
     }
 
     @Override
-    public void onRestart() {
+    public void onResume() {
+        super.onResume();
+        listType = settingsHelper.getListType();
         getLogItems();
-        super.onRestart();
     }
 
     @Override
@@ -72,9 +72,10 @@ public class LogActivity extends ListActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_clear) {
-            deleteFile(Common.LOG_FILE);
-            logItems.clear();
-            adapter.notifyDataSetChanged();
+            runStorage(() -> {
+                store.clear();
+                return store.read();
+            });
         } else if (itemId == R.id.action_help) {
             AlertDialog.Builder helpBuilder = new AlertDialog.Builder(this);
             helpBuilder.setTitle(R.string.button_help);
@@ -89,51 +90,34 @@ public class LogActivity extends ListActivity {
     }
 
     private void getLogItems() {
-        BufferedReader input = null;
-        logItems.clear();
-        try {
-            input = new BufferedReader(new InputStreamReader(context.openFileInput(Common.LOG_FILE)));
-            String line;
-            while ((line = input.readLine()) != null) {
-                logItems.add(line);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (input != null) {
-                try {
-                    input.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        adapter.notifyDataSetChanged();
+        runStorage(() -> store.read());
     }
 
     private void removeLogItem(String logItem) {
-        for (int i = logItems.size() - 1; i >= 0; i--) {
-            if (logItem.equals(logItems.get(i)))
-                logItems.remove(i);
-        }
-        adapter.notifyDataSetChanged();
-        String eol = System.getProperty("line.separator");
-        BufferedWriter writer = null;
-        try {
-            writer = new BufferedWriter(new OutputStreamWriter(context.openFileOutput(Common.LOG_FILE, Context.MODE_PRIVATE)));
-            for (String line : logItems)
-                writer.write(line + eol);
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (writer != null) {
-                try {
-                    writer.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        runStorage(() -> store.remove(logItem));
     }
 
+    private interface StorageOperation {
+        List<String> run() throws IOException;
+    }
+
+    private void runStorage(StorageOperation operation) {
+        LogStore.WORKER.execute(() -> {
+            try {
+                List<String> entries = operation.run();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    logItems.clear();
+                    logItems.addAll(entries);
+                    adapter.notifyDataSetChanged();
+                });
+            } catch (IOException exception) {
+                android.util.Log.e("ActivityForceNewTask", "Could not access activity log", exception);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed())
+                        Toast.makeText(this, R.string.log_error, Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
+    }
 }

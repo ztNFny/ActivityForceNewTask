@@ -35,8 +35,19 @@ public class SettingsHelper {
         return getListItems(getListType()).contains(component);
     }
 
+    public boolean shouldForceNewTask(String component) {
+        String listType = getListType();
+        boolean listed = getListItems(listType).contains(component);
+        return Common.PREF_WHITELIST.equals(listType) ? listed : !listed;
+    }
+
     // The methods below are only called from activities (SharedPreferences)
     public boolean addListItem(String listItem, String listType) {
+        listItem = ComponentEntry.normalize(listItem);
+        if (listItem == null) {
+            Toast.makeText(context, R.string.invalid_component, Toast.LENGTH_SHORT).show();
+            return false;
+        }
         Set<String> set = new HashSet<String>();
         Set<String> listItems = getListItems(listType);
         if (listItems.contains(listItem)) {
