@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.3.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.3.3)" variant="all" version="9.3.3">
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of com.android.application than 9.3.3 is available: 9.5.3"
+        errorLine1="    id &apos;com.android.application&apos; version &apos;9.3.3&apos;"
+        errorLine2="                                         ~~~~~~~">
+        <location
+            file="build.gradle"
+            line="2"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of Gradle than 9.5.0 is available: 9.9.4"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;pref_list_summary&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;pref_list_summary&quot;>Setup the filter to act on or ignore certain activity"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="18"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;button_help&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;button_help&quot;>Help&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;blacklist_help&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;blacklist_help&quot;>All \&apos;acceptable\&apos; activities will be forced to start in a new"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;whitelist_help&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;whitelist_help&quot;>Only \&apos;acceptable\&apos; activities that are also in the whitelist will"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;logging_help&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;logging_help&quot;>Whenever an \&apos;acceptable\&apos; activity is started, a log entry will be"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message="&quot;acceptable_activity_help&quot; is not translated in &quot;de&quot; (German)"
+        errorLine1="    &lt;string name=&quot;acceptable_activity_help&quot;>An activity is deemed acceptable if:\n"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ExtraTranslation"
+        message="&quot;list_type_entries_none&quot; is translated here but not found in default locale"
+        errorLine1="    &lt;string name=&quot;list_type_entries_none&quot;>Keiner&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="12"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ExtraTranslation"
+        message="&quot;pref_enabled_components_summary&quot; is translated here but not found in default locale"
+        errorLine1="    &lt;string name=&quot;pref_enabled_components_summary&quot;>Nutze den Filter, um bestimmte Activity-Komponenten zu ignorieren. Siehe Support-Thread für weitere Informationen."
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ExportedReceiver"
+        message="Exported receiver does not require permission"
+        errorLine1="        &lt;receiver"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="IntentFilterExportedReceiver"
+        message="As of Android 12, `android:exported` must be set; use `true` to make the activity available to other apps, and `false` otherwise. For launcher activities, this should be set to `true`."
+        errorLine1="        &lt;activity android:name=&quot;com.germainz.activityforcenewtask.Preferences&quot;>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="IntentFilterExportedReceiver"
+        message="As of Android 12, `android:exported` must be set; use `true` to make the activity available to other apps, and `false` otherwise. For launcher activities, this should be set to `true`."
+        errorLine1="        &lt;activity-alias"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="IntentFilterExportedReceiver"
+        message="As of Android 12, `android:exported` must be set; use `true` to make the activity available to other apps, and `false` otherwise."
+        errorLine1="        &lt;receiver"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExpiredTargetSdkVersion"
+        message="Google Play requires that apps target API level 33 or higher."
+        errorLine1="        targetSdk = 28"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.list_type_entries_none` appears to be unused"
+        errorLine1="    &lt;string name=&quot;list_type_entries_none&quot;>Keiner&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="12"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.pref_enabled_components_summary` appears to be unused"
+        errorLine1="    &lt;string name=&quot;pref_enabled_components_summary&quot;>Nutze den Filter, um bestimmte Activity-Komponenten zu ignorieren. Siehe Support-Thread für weitere Informationen."
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AlwaysShowAction"
+        message="Prefer &quot;`ifRoom`&quot; instead of &quot;`always`&quot;"
+        errorLine1="        android:showAsAction=&quot;always&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/menu/blacklist_menu.xml"
+            line="6"
+            column="9"/>
+        <location
+            file="res/menu/blacklist_menu.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AlwaysShowAction"
+        message="Prefer &quot;`ifRoom`&quot; instead of &quot;`always`&quot;"
+        errorLine1="        android:showAsAction=&quot;always&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/menu/logactivity_menu.xml"
+            line="6"
+            column="9"/>
+        <location
+            file="res/menu/logactivity_menu.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+</issues>

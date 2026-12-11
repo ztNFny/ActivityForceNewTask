@@ -8,3 +8,7 @@ out/
 .gradle/
 build/
 local.properties
+
+# Obsolete local Xposed API 82 archives; dependencies now come from Maven Central.
+lib/api-82.jar
+lib/api-82-sources.jar

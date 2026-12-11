@@ -1,88 +1,94 @@
 package com.germainz.activityforcenewtask;
 
-import android.app.AndroidAppHelper;
+import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.util.Log;
 
-import static de.robv.android.xposed.XposedHelpers.findClass;
-import static de.robv.android.xposed.XposedHelpers.getIntField;
-import static de.robv.android.xposed.XposedHelpers.getObjectField;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 
-import de.robv.android.xposed.IXposedHookLoadPackage;
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import io.github.libxposed.api.XposedModule;
 
-public class XposedMod implements IXposedHookLoadPackage {
+public class XposedMod extends XposedModule {
+    private static final String TAG = "ActivityForceNewTask";
 
-    private final static SettingsHelper settingsHelper = new SettingsHelper();
-
+    // This system-server module intentionally hooks private framework implementation classes.
+    @SuppressLint("PrivateApi")
     @Override
-    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
-        if (!lpparam.packageName.equals("android"))
-            return;
+    public void onSystemServerStarting(SystemServerStartingParam param) {
+        try {
+            Class<?> activityRecord = Class.forName(
+                    "com.android.server.wm.ActivityRecord", false, param.getClassLoader());
+            Field intentField = field(activityRecord, "intent");
+            Field requestCodeField = field(activityRecord, "requestCode");
+            Field infoField = field(activityRecord, "info");
+            Field launchedFromUidField = field(activityRecord, "launchedFromUid");
+            Field componentField = field(activityRecord, "mActivityComponent");
+            Field serviceField = field(activityRecord, "mAtmService");
+            Field contextField = field(serviceField.getType(), "mContext");
+            SettingsHelper settings = new SettingsHelper(getRemotePreferences(Common.PREFS));
 
-        XC_MethodHook hook = new XC_MethodHook() {
-            @Override
-            protected void afterHookedMethod(MethodHookParam param) throws Throwable {
-                settingsHelper.reload();
-                if (settingsHelper.isModDisabled())
-                    return;
-                Intent intent = (Intent) XposedHelpers.getObjectField(param.thisObject, "intent");
+            for (Constructor<?> constructor : activityRecord.getDeclaredConstructors()) {
+                hook(constructor).intercept(chain -> {
+                    // Preserve constructor exceptions and only inspect fully initialized records.
+                    Object result = chain.proceed();
+                    try {
+                        Object record = chain.getThisObject();
+                        Intent intent = (Intent) intentField.get(record);
+                        if (settings.isModDisabled() || intent == null
+                                || requestCodeField.getInt(record) != -1
+                                || (intent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0
+                                || intent.getAction() == null) return result;
 
-                // The launching app does not expect data back. It's safe to run the activity in a
-                // new task.
-                int requestCode = getIntField(param.thisObject, "requestCode");
-                if (requestCode != -1)
-                    return;
+                        ActivityInfo info = (ActivityInfo) infoField.get(record);
+                        if (info == null || info.applicationInfo == null
+                                || launchedFromUidField.getInt(record) == info.applicationInfo.uid)
+                            return result;
+                        ComponentName component = (ComponentName) componentField.get(record);
+                        if (component == null) return result;
+                        String componentName = component.flattenToString();
 
-                // The intent already has FLAG_ACTIVITY_NEW_TASK set, no need to do anything.
-                if ((intent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) == Intent.FLAG_ACTIVITY_NEW_TASK)
-                    return;
+                        if (settings.isLogEnabled()) {
+                            log(Log.INFO, TAG, "componentString: " + componentName);
+                            Context context = (Context) contextField.get(serviceField.get(record));
+                            if (context != null) {
+                                context.sendBroadcast(new Intent(Common.INTENT_LOG)
+                                        .setComponent(new ComponentName(Common.PACKAGE_NAME,
+                                                Common.PACKAGE_NAME + ".Logger"))
+                                        .putExtra(Common.INTENT_COMPONENT_EXTRA, componentName));
+                            }
+                        }
 
-                String intentAction = intent.getAction();
-                // If the intent is not a known safe intent (as in, the launching app does not expect
-                // data back, so it's safe to run in a new task,) ignore it straight away.
-                if (intentAction == null)
-                    return;
-
-                // If the app is launching one of its own activities, we shouldn't open it in a new task.
-                int uid = ((ActivityInfo) getObjectField(param.thisObject, "info")).applicationInfo.uid;
-                if (getIntField(param.thisObject, "launchedFromUid") == uid)
-                    return;
-
-                ComponentName componentName = (ComponentName) getObjectField(param.thisObject, "mActivityComponent");
-                String componentNameString = componentName.flattenToString();
-                // Log if necessary.
-                if (settingsHelper.isLogEnabled()) {
-                    // Get context
-                    Context context = AndroidAppHelper.currentApplication();
-
-                    if (context != null)
-                        context.sendBroadcast(new Intent(Common.INTENT_LOG).putExtra(Common.INTENT_COMPONENT_EXTRA, componentNameString));
-                    else
-                        XposedBridge.log("activityforcenewtask: couldn't get context.");
-                    XposedBridge.log("activityforcenewtask: componentString: " + componentNameString);
-                }
-
-                // If the blacklist is used and the component is in the blacklist, or if the
-                // whitelist is used and the component isn't whitelisted, we shouldn't modify
-                // the intent's flags.
-                boolean isListed = settingsHelper.isListed(componentNameString);
-                String listType = settingsHelper.getListType();
-                if ((listType.equals(Common.PREF_BLACKLIST) && isListed) ||
-                        (listType.equals(Common.PREF_WHITELIST) && !isListed))
-                    return;
-
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        boolean listed = settings.isListed(componentName);
+                        String listType = settings.getListType();
+                        if ((Common.PREF_BLACKLIST.equals(listType) && listed)
+                                || (Common.PREF_WHITELIST.equals(listType) && !listed)) return result;
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    } catch (Exception exception) {
+                        // A module error must not turn a successful system-server constructor into a failure.
+                        log(Log.ERROR, TAG, "Could not process ActivityRecord", exception);
+                    }
+                    return result;
+                });
             }
-        };
-
-        Class ActivityRecord = findClass("com.android.server.wm.ActivityRecord", lpparam.classLoader);
-        XposedBridge.hookAllConstructors(ActivityRecord, hook);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            log(Log.ERROR, TAG, "Could not install ActivityRecord hooks", exception);
+        }
     }
 
+    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            try {
+                Field field = current.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException ignored) {
+                // Framework fields can move to a superclass between Android releases.
+            }
+        }
+        throw new NoSuchFieldException(type.getName() + "." + name);
+    }
 }

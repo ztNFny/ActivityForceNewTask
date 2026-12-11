@@ -7,48 +7,32 @@ import android.widget.Toast;
 import java.util.HashSet;
 import java.util.Set;
 
-import de.robv.android.xposed.XSharedPreferences;
 
 public class SettingsHelper {
-    private XSharedPreferences xSharedPreferences = null;
-    private SharedPreferences sharedPreferences = null;
-    private Context context = null;
-    private Set<String> listItems;
-    private String listType;
+    private final SharedPreferences sharedPreferences;
+    private Context context;
 
-    // Called from module's classes.
-    public SettingsHelper() {
-        xSharedPreferences = new XSharedPreferences(Common.PACKAGE_NAME, Common.PREFS);
-        xSharedPreferences.makeWorldReadable();
-        listType = getListType();
-        listItems = getListItems(listType);
+    // Framework-managed, read-only remote preferences in system_server.
+    public SettingsHelper(SharedPreferences preferences) {
+        sharedPreferences = preferences;
     }
 
     // Called from activities.
     public SettingsHelper(Context context) {
-        sharedPreferences = context.getSharedPreferences(Common.PREFS, Context.MODE_WORLD_READABLE);
+        sharedPreferences = context.getSharedPreferences(Common.PREFS, Context.MODE_PRIVATE);
         this.context = context;
     }
 
-    // The methods below are only called from the module's class (XSharedPreferences)
     public boolean isModDisabled() {
-        return xSharedPreferences.getBoolean(Common.PREF_DISABLED, false);
+        return sharedPreferences.getBoolean(Common.PREF_DISABLED, false);
     }
 
     public boolean isLogEnabled() {
-        return xSharedPreferences.getBoolean(Common.PREF_LOG_ENABLED, false);
+        return sharedPreferences.getBoolean(Common.PREF_LOG_ENABLED, false);
     }
 
-    public void reload() {
-        if (xSharedPreferences.hasFileChanged()) {
-            xSharedPreferences.reload();
-            listType = getListType();
-            listItems = getListItems(listType);
-        }
-    }
-
-    public boolean isListed(String s) {
-        return listItems.contains(s);
+    public boolean isListed(String component) {
+        return getListItems(getListType()).contains(component);
     }
 
     // The methods below are only called from activities (SharedPreferences)
@@ -75,33 +59,12 @@ public class SettingsHelper {
         prefEditor.apply();
     }
 
-    // These methods can be called from both
     public Set<String> getListItems(String listType) {
-        Set<String> set = new HashSet<String>();
-        if (sharedPreferences != null)
-            return sharedPreferences.getStringSet(listType, set);
-        else if (xSharedPreferences != null)
-            return xSharedPreferences.getStringSet(listType, set);
-        return set;
+        return sharedPreferences.getStringSet(listType, new HashSet<String>());
     }
 
     public String getListType() {
-        String listTypeValue;
-        if (sharedPreferences != null)
-            listTypeValue = sharedPreferences.getString(Common.PREF_LIST_TYPE, Common.PREF_LIST_DEFAULT);
-        else if (xSharedPreferences != null)
-            if (listType == null)
-                listTypeValue = xSharedPreferences.getString(Common.PREF_LIST_TYPE, Common.PREF_LIST_DEFAULT);
-            else
-                return listType;
-        else
-            return null;
-        if (listTypeValue.equals(Common.PREF_LIST_WHITELIST))
-            return Common.PREF_WHITELIST;
-        else if (listTypeValue.equals(Common.PREF_LIST_BLACKLIST))
-            return Common.PREF_BLACKLIST;
-        return null;
+        String value = sharedPreferences.getString(Common.PREF_LIST_TYPE, Common.PREF_LIST_DEFAULT);
+        return Common.PREF_LIST_WHITELIST.equals(value) ? Common.PREF_WHITELIST : Common.PREF_BLACKLIST;
     }
-
-
 }

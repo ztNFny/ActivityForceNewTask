@@ -46,4 +46,5 @@
         • The activity isn\'t launched by its own app.\n
     </string>
 
+    <string name="module_description" translatable="false">Forces FLAG_ACTIVITY_NEW_TASK</string>
 </resources>
