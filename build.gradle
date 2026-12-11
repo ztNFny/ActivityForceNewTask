@@ -35,6 +35,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.annotation:annotation:1.11.0'
 
     // Xposed supplies these classes at runtime; never package them in the APK.

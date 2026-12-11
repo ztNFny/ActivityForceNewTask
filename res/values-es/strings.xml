@@ -35,4 +35,6 @@
  • La intención es 'segura' - es decir, la aplicación de lanzamiento no espera sus datos.
  • La actividad no es puesta en marcha por su propia aplicación.
 "</string>
+    <string name="invalid_component">Introduce un componente como com.example/com.example.MainActivity.</string>
+    <string name="log_error">No se pudo acceder al registro de actividades.</string>
 </resources>

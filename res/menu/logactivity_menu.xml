@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- These menus are inflated by framework Activities, which require android:showAsAction. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:tools="http://schemas.android.com/tools"
+      tools:ignore="AppCompatResource">
     <item
         android:id="@+id/action_clear"
         android:showAsAction="always"
